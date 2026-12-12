@@ -143,7 +143,7 @@ const W=[
 ['','Review',['Full mocks, aiming for NCLC 9'],'NCLC 9 on a mock'],
 ['','Review',['Full mocks, aiming for NCLC 9'],'NCLC 9 on a mock']
 ];
-const PH=[{n:'Phase 1: A2 → B1',w:[0,6],c:'#596075'},{n:'Phase 2: B1 → B2',w:[7,10],c:'#1b3a9c'},{n:'Phase 3: exam mode',w:[11,14],c:'#d7262e'},{n:'Phase 4: C1 (optional)',w:[15,23],c:'#0f8a7a'}];
+const PH=[{n:'Phase 1: A2 → B1',w:[0,6],c:'#7a7a7a'},{n:'Phase 2: B1 → B2',w:[7,10],c:'#4d4d4d'},{n:'Phase 3: exam mode',w:[11,14],c:'#1a1a1a'},{n:'Phase 4: C1 (optional)',w:[15,23],c:'#9a9a9a'}];
 
 /* ---------------------------------------------------------------------
    4. WRITING TASKS: n = title, r = [min, max] words, p = prompt, m = model answer paragraphs, tip = note
