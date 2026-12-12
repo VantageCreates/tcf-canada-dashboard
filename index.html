@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCF Canada study dashboard</title>
+<meta name="claude:search" content="A study tracker for the TCF Canada French test, taking a learner from A2 to NCLC 7 (B2) in fifteen weeks, with an optional C1 stage. It holds a 68-topic grammar curriculum with four mastery stages, a week-by-week plan with exit tests, a level calculator, mock-test, study-hour and error logs, writing and speaking model answers and a dictation drill. Blue and white with red accents, like a course planner or progress tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1022);--ink:light-dark(#121826,#e9ecf5);--mute:light-dark(#596075,#a3abc2);
+--blue:light-dark(#1b3a9c,#8fb0ff);--red:light-dark(#d7262e,#ff6b6f);
+--panel:light-dark(#f3f5fb,#141c38);--rule:light-dark(#dde2ee,#26304f);--ok:light-dark(#0f7a52,#4fd39b);
+--co:light-dark(#1f4fd1,#7ea2ff);--ce:light-dark(#0f8a7a,#4cd3bf);--ee:light-dark(#d7262e,#ff7b7f);--eo:light-dark(#a8670c,#f2b45a);
+--s0:light-dark(#dde2ee,#2a3456);--s1:light-dark(#9aa6c7,#56628a);--s2:light-dark(#d08a1f,#c98a2a);--s3:light-dark(#1b3a9c,#5a7ee0);--s4:light-dark(#0f7a52,#2fae78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(28px,3.6vw,40px);color:#fff}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:21px}
+a{color:var(--blue)}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:#13296e;color:#e9ecf5;padding-top:clamp(20px,3vw,36px);padding-bottom:22px}
+:root[data-theme=dark] header.band{background:#101a3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) header.band{background:#101a3d}}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:stretch}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.lede{color:#c9d3f2;max-width:36em;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;margin:14px 0 16px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat b{display:block;font:700 clamp(24px,2.8vw,34px)/1.05 "Source Serif 4",Georgia,serif;color:#fff;white-space:nowrap}
+.stat span{display:block;color:#c9d3f2;font-size:13px;line-height:1.3;margin-top:4px}
+.dates{display:flex;flex-wrap:wrap;gap:12px}
+.dates label{font-size:14px;color:#c9d3f2;display:grid;gap:4px}
+.dates input{font:16px Inter,sans-serif;padding:9px 10px;border-radius:8px;border:1px solid #3c55a8;background:#0e1f57;color:#fff;min-height:44px;color-scheme:dark}
+/* staircase */
+.stair{background:#0e1f57;border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column}
+.stair h3{color:#fff;margin-bottom:2px}
+.stair .sub{color:#c9d3f2;font-size:14px;margin:0 0 12px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end;flex:1;min-height:170px}
+.step{position:relative;background:#1c2f75;border-radius:8px 8px 0 0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.step .f2,.step .f3{position:absolute;left:0;right:0;bottom:0}
+.step .f2{background:#3d5bb8}
+.step .f3{background:#e9ecf5}
+.step .lab{position:relative;padding:8px;color:#fff;font-size:13px;line-height:1.25;mix-blend-mode:normal}
+.step .lab b{display:block;font:700 22px/1 "Source Serif 4",Georgia,serif}
+.step.here{outline:3px solid #ff6b6f;outline-offset:2px}
+.step .flag{position:absolute;top:6px;left:6px;right:6px;font-size:12px;font-weight:700;color:#fff;background:#d7262e;border-radius:5px;padding:2px 6px;text-align:center}
+.step .flag.c1{background:#596075}
+.stepcap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13px;color:#c9d3f2;margin-top:6px;line-height:1.3}
+.verdict{margin-top:12px;color:#fff;font-size:15px}
+.verdict b{color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#c9d3f2;margin-top:6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav.tabs a{flex:none;padding:14px 12px 12px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+.sync{margin-left:auto;flex:none;align-self:center;font-size:13px;color:var(--mute);padding-left:12px}
+section[hidden]{display:none}
+body:not([data-view=home]) .stair,body:not([data-view=home]) .lede,body:not([data-view=home]) .dates{display:none}
+body:not([data-view=home]) .top{grid-template-columns:minmax(0,1fr)}
+body:not([data-view=home]) header.band{padding-block:18px 14px}
+body:not([data-view=home]) h1{font-size:clamp(22px,2.6vw,28px)}
+body:not([data-view=home]) .stats{margin:10px 0 0;max-width:820px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:980px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border-radius:12px;padding:18px 20px}
+.note{font-size:14px;color:var(--mute)}
+.rules{padding-left:1.2em;margin:0 0 14px}
+.rules li{margin:6px 0}
+/* skill ladder */
+.lrow{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+.lrow .nm{font-weight:600;font-size:15px;line-height:1.2}
+.track{position:relative;height:28px;background:var(--bg);border-radius:6px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.fill span{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.goal{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--red);border-radius:2px}
+.empty{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:13px}
+.axis{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute)}
+.axis div{position:relative;height:18px}
+.axis i{position:absolute;transform:translateX(-50%);font-style:normal}
+/* bars */
+.hbar{height:12px;background:var(--rule);border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.hbar i{display:block;height:100%;background:var(--blue)}
+.big{font:700 34px/1 "Source Serif 4",Georgia,serif}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px}
+.days div{display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden;background:var(--rule);min-height:3px}
+.days span{display:block}
+.dlab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 14px Inter,sans-serif;padding:6px 10px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px;margin:3px 4px 3px 0}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;color:#fff;margin-right:6px;vertical-align:1px}
+/* plan */
+.phases{display:flex;height:52px;border-radius:10px;overflow:hidden;margin:10px 0 6px;position:relative}
+.phases div{display:flex;align-items:center;padding:0 10px;color:#fff;font-weight:600;font-size:13px;line-height:1.15;overflow:hidden}
+.now{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.exm{position:absolute;top:0;bottom:0;width:4px;background:#ffd23f}
+.plabels{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.wkcard{border:2px solid var(--blue);border-radius:14px;padding:clamp(16px,2.5vw,24px);margin-top:20px}
+.wkcard h3 small{font:500 15px Inter,sans-serif;color:var(--mute);margin-left:8px}
+.wkgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.wkgrid{grid-template-columns:minmax(0,1fr)}}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 4px}
+.lbl:first-child{margin-top:0}
+.tasks{list-style:none;padding:0;margin:0}
+.tasks li{display:flex;gap:12px;align-items:flex-start;padding:5px 0}
+.tasks input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.tasks label{cursor:pointer}
+.tasks .done{color:var(--mute);text-decoration:line-through}
+.alert{background:color-mix(in srgb,var(--red) 12%,transparent);border-left:4px solid var(--red);padding:10px 14px;border-radius:6px;margin:12px 0}
+.pf{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pf button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.pf button[aria-pressed=true].p{background:var(--ok);border-color:var(--ok);color:#fff}
+.pf button[aria-pressed=true].f{background:var(--red);border-color:var(--red);color:#fff}
+.week{border-top:1px solid var(--rule)}
+.week summary{display:flex;gap:12px;align-items:center;padding:11px 4px;cursor:pointer;min-height:44px;list-style:none;flex-wrap:wrap}
+.week summary::-webkit-details-marker{display:none}
+.week summary b{flex:none;width:5em}
+.week summary .ph{color:var(--mute);font-size:14px;flex:1 1 12em}
+.week summary .res{flex:none;font-size:13px;font-weight:700}
+.week.cur{border-left:4px solid var(--red);padding-left:8px}
+.week .body{padding:4px 0 16px}
+.routine{display:flex;height:46px;border-radius:8px;overflow:hidden;margin:10px 0}
+.routine div{color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:0 3px}
+/* grammar */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+.filters button{font:600 14px Inter,sans-serif;padding:8px 14px;min-height:40px;border-radius:99px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gram{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media(max-width:900px){.gram{grid-template-columns:minmax(0,1fr)}}
+.tlist{list-style:none;padding:0;margin:0}
+.tlist h4{margin:18px 0 6px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.tlist h4:first-child{margin-top:0}
+.trow{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-top:1px solid var(--rule);padding:9px 6px;cursor:pointer;min-height:44px}
+.trow:hover{background:var(--panel)}
+.trow[aria-current=true]{background:var(--panel);box-shadow:inset 4px 0 0 var(--red)}
+.trow code{font:700 13px Inter,sans-serif;color:var(--blue)}
+.trow .wk{font-size:12px;color:var(--mute);white-space:nowrap}
+.sdot{display:inline-flex;gap:3px}
+.sdot i{width:9px;height:9px;border-radius:2px;background:var(--s0)}
+.tdet{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;padding-right:4px}
+@media(max-width:900px){.tdet{position:static;max-height:none}}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0}
+.stages button{font:600 13px Inter,sans-serif;padding:8px 4px;min-height:52px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;line-height:1.2}
+.stages button[aria-pressed=true]{color:#fff;border-color:transparent}
+.ex{list-style:none;padding:0;margin:0 0 14px}
+.ex li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--rule)}
+.ex .fr{font-weight:600}
+.ex .en{color:var(--mute);font-size:14px}
+.say{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:var(--bg);color:var(--blue);cursor:pointer;display:none;align-items:center;justify-content:center}
+.tts-on .say{display:inline-flex}
+.say svg{width:18px;height:18px}
+.say.on{background:var(--blue);color:var(--bg)}
+.quiz .q{margin:0 0 14px}
+.quiz .q p{margin:0 0 6px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-size:15px;padding:9px 14px;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{background:var(--red);border-color:var(--red);color:#fff}
+.why{font-size:14px;color:var(--mute);margin-top:6px}
+.btn{font:600 15px Inter,sans-serif;padding:10px 18px;min-height:44px;border-radius:8px;border:0;background:var(--blue);color:var(--bg);cursor:pointer}
+.btn.alt{background:transparent;color:var(--blue);border:1px solid var(--blue)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.score{font-weight:700;margin-left:10px}
+details.deep{margin-top:16px;border-top:2px solid var(--rule)}
+details.deep>summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--blue);min-height:44px}
+/* writing & speaking */
+.fmt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+@media(max-width:820px){.fmt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fmt div{border-top:5px solid;padding:12px 0 0}
+.fmt b{display:block;font:700 26px/1 "Source Serif 4",Georgia,serif}
+.fmt span{display:block;color:var(--mute);font-size:14px}
+.task{border-top:1px solid var(--rule);padding:18px 0}
+.prompt{background:var(--panel);border-radius:10px;padding:14px 16px;margin:8px 0}
+.model{border-left:3px solid var(--blue);padding:2px 0 2px 14px;margin:10px 0}
+.model p{margin:0 0 8px}
+textarea,input[type=text],input[type=number],input[type=date],select{font:16px/1.4 Inter,sans-serif;padding:10px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:140px;line-height:1.5}
+.wc{font-size:14px;color:var(--mute);margin:6px 0 0}
+.wc b{color:var(--ink)}
+.wc.bad b{color:var(--red)}.wc.good b{color:var(--ok)}
+.dictee{display:grid;gap:10px}
+.diff span{padding:1px 2px;border-radius:3px}
+.diff .x{background:color-mix(in srgb,var(--red) 22%,transparent);text-decoration:underline wavy var(--red)}
+/* forms + tables */
+form.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;align-items:end}
+form.f label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+form.f .wide{grid-column:span 2}
+@media(max-width:420px){form.f .wide{grid-column:auto}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;min-width:2.2em;text-align:center;font-weight:700;font-size:13px;border-radius:99px;padding:1px 7px;color:#fff}
+.del{font:inherit;font-size:14px;background:none;border:0;color:var(--red);cursor:pointer;min-height:36px;padding:0 4px}
+.inc{font:600 14px Inter,sans-serif;background:var(--bg);border:1px solid var(--rule);color:var(--ink);border-radius:6px;cursor:pointer;min-height:36px;padding:0 10px}
+#chart{width:100%;height:260px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.ctr th,.ctr td{text-align:center}
+.ctr td:first-child,.ctr th:first-child{text-align:left}
+.ctr tr.t7 td{font-weight:700;background:color-mix(in srgb,var(--red) 10%,transparent)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px}
+.res ul{padding-left:1.1em;margin:0}
+.res li{margin:7px 0}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:no-preference){.fill,.hbar i,.f2,.f3{transition:height .4s,width .4s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>From A2 to NCLC 7 by the end of March</h1>
+   <p class="lede">TCF Canada, test week March 22–28. NCLC 7 in all four skills for the French-language Express Entry draws, then an optional C1 stage. About 30 hours a week.</p>
+   <div class="stats" id="stats"></div>
+   <div class="dates">
+    <label for="d-start">Week 1 starts<input type="date" id="d-start"></label>
+    <label for="d-exam">Exam date<input type="date" id="d-exam"></label>
+   </div>
+  </div>
+  <div class="stair">
+   <h3>Your level</h3>
+   <p class="sub">Each step fills as that level's grammar topics reach stage 3 (used) or 4 (mastered).</p>
+   <div class="steps" id="steps"></div>
+   <div class="stepcap" id="stepcap"></div>
+   <div class="key"><span><i style="background:#e9ecf5"></i>Stage 3–4</span><span><i style="background:#3d5bb8"></i>Stage 2 (drilled)</span><span><i style="background:#ff6b6f"></i>Your level</span></div>
+   <div class="verdict" id="verdict"></div>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+ <div class="wrap">
+  <a href="#home">Dashboard</a><a href="#plan">Weekly plan</a><a href="#grammar">Grammar</a><a href="#writing">Writing</a><a href="#speaking">Speaking &amp; listening</a><a href="#mocks">Mock tests</a><a href="#logs">Study &amp; error logs</a><a href="#resources">Resources</a>
+  <span class="sync" id="sync">Saved in this browser</span>
+ </div>
+</nav>
+
+<main>
+<!-- DASHBOARD -->
+<section id="v-home" class="band"><div class="wrap">
+ <h2 id="home-title">This week</h2>
+ <div class="grid3">
+  <div class="panel">
+   <h3>Next up</h3>
+   <div id="nextup"></div>
+  </div>
+  <div class="panel">
+   <h3>Hours this week</h3>
+   <div id="hours"></div>
+  </div>
+  <div class="panel">
+   <h3>Topics to revisit</h3>
+   <div id="revisit"></div>
+  </div>
+ </div>
+ <div class="grid2" style="margin-top:24px">
+  <div class="panel">
+   <h3>Skills: latest mock</h3>
+   <p class="note" id="ready-sub"></p>
+   <div id="ladder"></div>
+  </div>
+  <div class="panel">
+   <h3>How your level is worked out</h3>
+   <p style="margin:0 0 8px">Your level is the highest one where both are true:</p>
+   <ul class="rules">
+    <li>80 % or more of that level's grammar topics are at stage 3 or 4, and</li>
+    <li>your latest mock is in that level's range in all four skills (A2 = NCLC 3–4, B1 = 5–6, B2 = 7–8, C1 = 9–10).</li>
+   </ul>
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>Stage</th><th>Meaning</th><th>How you prove it</th></tr></thead>
+    <tbody>
+     <tr><td><span class="pill" style="background:var(--s1)">1</span> Learned</td><td>You understand the rule</td><td>You can explain it in your own words</td></tr>
+     <tr><td><span class="pill" style="background:var(--s2)">2</span> Drilled</td><td>You can apply it</td><td>80 % on an exercise set or the quiz here</td></tr>
+     <tr><td><span class="pill" style="background:var(--s3)">3</span> Used</td><td>You use it in your own output</td><td>Correct 3 times in your writing or speaking, checked by a tutor</td></tr>
+     <tr><td><span class="pill" style="background:var(--s4)">4</span> Mastered</td><td>It's automatic</td><td>No errors with it in 2 writing tasks or mocks in a row</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- PLAN -->
+<section id="v-plan" class="band" hidden><div class="wrap">
+ <h2>Week-by-week plan</h2>
+ <div class="phases" id="phases"></div>
+ <div class="plabels" id="plabels"></div>
+ <div id="wkcard"></div>
+ <div class="grid2" style="margin-top:28px">
+  <div>
+   <h3>All weeks</h3>
+   <p class="note">Weeks 16–24 are the optional C1 stage. If you need an April retake, it comes first and C1 waits.</p>
+   <div id="weeks"></div>
+  </div>
+  <div class="panel" style="align-self:start">
+   <h3>Your 4-hour weekday</h3>
+   <div class="routine">
+    <div style="flex:30;background:#0f8a7a">Listen 30</div>
+    <div style="flex:60;background:#1b3a9c">Grammar + Anki 60</div>
+    <div style="flex:60;background:#d7262e">Exam tasks 60</div>
+    <div style="flex:45;background:#a8670c">Speak 45</div>
+    <div style="flex:45;background:#596075">Read / TV 45</div>
+   </div>
+   <ul class="rules">
+    <li><b>Commute, 30 min:</b> podcast or news listening.</li>
+    <li><b>Grammar + Anki, 60 min:</b> this week's topics, then 30 new words a day.</li>
+    <li><b>Exam tasks, 60 min:</b> rotate listening, reading, writing and speaking tasks.</li>
+    <li><b>Speaking, 45 min:</b> tutor 3 times a week; record yourself on the other days.</li>
+    <li><b>Evening, 45 min:</b> French TV or YouTube, light reading.</li>
+    <li><b>Weekends, 5–6 h:</b> one long writing task with correction; from week 5, a mock section.</li>
+   </ul>
+   <p class="note">Rules from your plan: the weakest skill decides your result, so it gets the most time. If you are still well below NCLC 6 at the Week 9 mock, move the test rather than pay for an attempt that won't pass. Leave 30+ days between two attempts.</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- GRAMMAR -->
+<section id="v-grammar" class="band" hidden><div class="wrap">
+ <h2>Grammar curriculum: 68 topics, A2 to C1</h2>
+ <p class="note" style="max-width:64em">Pick a topic to see the rule, an example you can play, a quick check, where to read it in <i>Grammaire progressive du français</i> (CLE International), free exercises, and your stage. Chapter pointers give the chapter's title, because numbering changes between editions: look it up in the contents. Topics with a full lesson have a 4-question quiz as well.</p>
+ <div class="filters" id="filters"></div>
+ <div class="gram">
+  <div id="tlist"></div>
+  <div class="tdet" id="tdet"></div>
+ </div>
+</div></section>
+
+<!-- WRITING -->
+<section id="v-writing" class="band" hidden><div class="wrap">
+ <h2>Expression écrite: 3 tasks in 60 minutes</h2>
+ <div class="fmt" id="fmt"></div>
+ <div class="grid2">
+  <div class="panel">
+   <h3>What gets you NCLC 7 (10–11/20)</h3>
+   <ul class="rules">
+    <li>Every point of the task answered, in the right format (message, article, argued opinion).</li>
+    <li>Word count respected; the counter below goes red outside the range.</li>
+    <li>Clear paragraphs joined by connectors (B2.15, B2.16).</li>
+    <li>Tenses under control, plus a correct subjonctif or two (B1.17, B2.1).</li>
+    <li>Varied vocabulary: avoid repeating <i>chose</i>, <i>faire</i>, <i>bien</i>, <i>beaucoup</i>.</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3>Self-check before you stop</h3>
+   <ul class="rules">
+    <li>Agreements: adjectives, past participles with <i>être</i> and a preceding object.</li>
+    <li><i>ne</i> present in every negation.</li>
+    <li>Register: <i>tu</i> for a friend, <i>vous</i> otherwise, with matching greeting and sign-off.</li>
+    <li>Run it through LanguageTool or Scribens, then send it to your tutor. Log each corrected mistake in the error log.</li>
+    <li>Time: task 1 about 10 min, task 2 about 20, task 3 about 30.</li>
+   </ul>
+  </div>
+ </div>
+ <div id="ee"></div>
+</div></section>
+
+<!-- SPEAKING -->
+<section id="v-speaking" class="band" hidden><div class="wrap">
+ <h2>Expression orale and compréhension orale</h2>
+ <div id="eo"></div>
+ <div class="grid2" style="margin-top:28px">
+  <div>
+   <h3>Dictation drill</h3>
+   <p class="note">Press play, type what you hear, then check. Builds the sound-to-spelling link that listening questions depend on.</p>
+   <div class="dictee panel" id="dictee"></div>
+  </div>
+  <div class="panel">
+   <h3>Listening and reading: how to score</h3>
+   <ul class="rules">
+    <li>39 questions each, from A1 to C2. The first 15 are the easy points: never rush them.</li>
+    <li>Listening recordings play once. Read the question and options before the audio starts.</li>
+    <li>No penalty for a wrong answer: never leave a blank.</li>
+    <li>Reading: 60 minutes for 39 questions, under 1.5 minutes each. Skip a long text and come back.</li>
+    <li>The right option rarely reuses the text's words; the wrong ones often do.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<!-- MOCKS -->
+<section id="v-mocks" class="band" hidden><div class="wrap">
+ <h2 id="mock-title">Mock tests</h2>
+ <p class="note">Enter the sections you took. Listening and reading are out of 699, writing and speaking out of 20. Levels follow IRCC's TCF Canada table (Resources tab). Planned mocks: week 5 (baseline, NCLC 4–5 expected), week 9 (decision point), two a week in weeks 12–13, one in week 14.</p>
+ <form class="f panel" id="mockform">
+  <label for="m-date">Date<input type="date" id="m-date" required></label>
+  <label class="wide" for="m-src">Test or source<input type="text" id="m-src" placeholder="e.g. OpenExamPrep set 3" maxlength="80"></label>
+  <label for="m-co">Listening<input type="number" id="m-co" min="100" max="699" inputmode="numeric"></label>
+  <label for="m-ce">Reading<input type="number" id="m-ce" min="100" max="699" inputmode="numeric"></label>
+  <label for="m-ee">Writing<input type="number" id="m-ee" min="0" max="20" inputmode="numeric"></label>
+  <label for="m-eo">Speaking<input type="number" id="m-eo" min="0" max="20" inputmode="numeric"></label>
+  <button class="btn" type="submit">Log result</button>
+ </form>
+ <div class="grid2" style="margin-top:24px">
+  <div>
+   <h3>NCLC by skill over time</h3>
+   <div class="legend" id="legend"></div>
+   <svg id="chart" role="img" aria-label="NCLC level by skill over time"></svg>
+  </div>
+  <div>
+   <h3>Log</h3>
+   <div id="mocklist"></div>
+  </div>
+ </div>
+</div></section>
+
+<!-- LOGS -->
+<section id="v-logs" class="band" hidden><div class="wrap">
+ <h2>Study log and error log</h2>
+ <div class="grid2">
+  <div>
+   <h3>Study log</h3>
+   <p class="note">One entry per day, in minutes. Logging the same date again replaces it. New words count toward the week's vocabulary theme (target 210 a week).</p>
+   <form class="f panel" id="studyform">
+    <label class="wide" for="s-date">Date<input type="date" id="s-date" required></label>
+    <label for="s-co">Listening<input type="number" id="s-co" min="0" max="600" inputmode="numeric"></label>
+    <label for="s-ce">Reading<input type="number" id="s-ce" min="0" max="600" inputmode="numeric"></label>
+    <label for="s-ee">Writing<input type="number" id="s-ee" min="0" max="600" inputmode="numeric"></label>
+    <label for="s-eo">Speaking<input type="number" id="s-eo" min="0" max="600" inputmode="numeric"></label>
+    <label for="s-gr">Grammar<input type="number" id="s-gr" min="0" max="600" inputmode="numeric"></label>
+    <label for="s-vo">Vocab<input type="number" id="s-vo" min="0" max="600" inputmode="numeric"></label>
+    <label for="s-w">New words<input type="number" id="s-w" min="0" max="500" inputmode="numeric"></label>
+    <button class="btn" type="submit">Save day</button>
+   </form>
+   <div id="studylist" style="margin-top:16px"></div>
+  </div>
+  <div>
+   <h3>Error log</h3>
+   <p class="note">Every mistake a tutor, quiz or mock shows you. Press +1 when it happens again. The topics with the most errors appear on the dashboard.</p>
+   <form class="f panel" id="errform">
+    <label class="wide" for="e-wrong">Mistake<input type="text" id="e-wrong" required maxlength="160" lang="fr" placeholder="e.g. Je pense qu'il soit malade"></label>
+    <label class="wide" for="e-right">Correction<input type="text" id="e-right" maxlength="160" lang="fr" placeholder="Je pense qu'il est malade"></label>
+    <label class="wide" for="e-topic">Grammar topic<select id="e-topic"></select></label>
+    <button class="btn" type="submit">Add</button>
+   </form>
+   <div id="errlist" style="margin-top:16px"></div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:28px">
+  <h3>Backup and restore</h3>
+  <p class="note" id="bk-where">Copy a backup now and then and keep it somewhere safe. To move your progress to another browser or device, paste it below and press Restore.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn" type="button" id="bk-copy">Copy backup</button><button class="btn alt" type="button" id="bk-dl" hidden>Download backup file</button><button class="btn alt" type="button" id="bk-restore">Restore from pasted backup</button></div>
+  <label for="bk-text" class="note">Backup text</label><textarea id="bk-text" style="min-height:90px;font-size:14px" spellcheck="false" placeholder="Paste a backup here to restore it"></textarea>
+  <p class="note" id="bk-msg" aria-live="polite"></p>
+ </div>
+</div></section>
+
+<!-- RESOURCES -->
+<section id="v-resources" class="band" hidden><div class="wrap">
+ <h2>Score targets and free resources</h2>
+ <div class="grid2">
+  <div>
+   <h3>TCF Canada to NCLC</h3>
+   <div class="scroll"><table class="ctr">
+    <thead><tr><th>NCLC</th><th>Listening</th><th>Reading</th><th>Writing</th><th>Speaking</th></tr></thead>
+    <tbody id="nclc"></tbody>
+   </table></div>
+   <p class="note">From IRCC's equivalence table; check the <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-requirements/language-testing.html">official page</a> before booking, as IRCC can revise it. Results are valid for two years; leave at least 30 days between attempts.</p>
+  </div>
+  <div>
+   <h3>Levels at a glance</h3>
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>CEFR</th><th>NCLC</th><th>What you can do</th></tr></thead>
+    <tbody>
+     <tr><td>A2</td><td>3–4</td><td>Everyday exchanges, simple past and future</td></tr>
+     <tr><td>B1</td><td>5–6</td><td>Tell a story, explain plans, give simple opinions</td></tr>
+     <tr><td><b>B2</b></td><td><b>7–8</b></td><td>Argue a point, follow the news, write structured opinions. <b>Your March target.</b></td></tr>
+     <tr><td>C1</td><td>9–10</td><td>Fluent, nuanced, formal register</td></tr>
+    </tbody>
+   </table></div>
+   <p class="note">Rough guide; the TCF reports per skill, and the official table on the left is what counts.</p>
+  </div>
+ </div>
+ <div class="res" style="margin-top:30px">
+  <div>
+   <h3>Official (start here)</h3>
+   <ul>
+    <li><a href="https://france-education-international.fr/en/test/tcf-canada">France Éducation international: TCF Canada</a>: format, procedure, sample tests</li>
+    <li><a href="https://www.lefrancaisdesaffaires.fr/en/candidate/test-evaluation-francais/tef-canada/preparation/">Le français des affaires: TEF Canada preparation</a>: free samples, if you switch tests</li>
+   </ul>
+   <h3 style="margin-top:20px">Main study platforms</h3>
+   <ul>
+    <li><a href="https://apprendre.tv5monde.com/fr">TV5Monde Apprendre le français</a>: thousands of exercises by level, news videos with questions, a TCF section. Your main tool in weeks 1–11.</li>
+    <li><a href="https://www.rfi.fr/fr/podcasts/journal-en-fran%C3%A7ais-facile">RFI Journal en français facile</a>: 10-minute daily news with transcript</li>
+   </ul>
+   <h3 style="margin-top:20px">Practice questions and mocks</h3>
+   <ul>
+    <li><a href="https://open-exam-prep.com/practice/exams/language/tcf">OpenExamPrep TCF</a>: 400+ free questions, scoring and explanations, no sign-up</li>
+    <li><a href="https://tcfcanada.ai/">TCFCanada.ai</a>: 39-question reading and listening sets with transcripts; the speaking examiner is limited on the free tier</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Grammar, vocabulary, writing</h3>
+   <ul>
+    <li><a href="https://www.lepointdufle.net/p/grammaire.htm">Le Point du FLE</a>: exercises sorted by grammar point (linked from each topic)</li>
+    <li><a href="https://francais.lingolia.com/fr/">Lingolia</a>: clear explanations with exercises</li>
+    <li><a href="https://www.kwiziq.com/">Kwiziq French</a>: free adaptive grammar tests</li>
+    <li><a href="https://apps.ankiweb.net/">Anki</a>: free flashcards; use a shared "French 5000 frequency" deck</li>
+    <li><a href="https://languagetool.org/fr">LanguageTool</a> and <a href="https://www.scribens.fr/">Scribens</a>: check your writing before a tutor sees it</li>
+    <li><a href="https://www.torontopubliclibrary.ca/">Toronto Public Library</a>: your card usually unlocks language apps and French e-books</li>
+   </ul>
+   <h3 style="margin-top:20px">Listening and video</h3>
+   <ul>
+    <li><a href="https://innerfrench.com/">InnerFrench</a>: slow, clear, interesting; ideal for A2 → B1</li>
+    <li><a href="https://www.youtube.com/@EasyFrench">Easy French</a>: street interviews with subtitles</li>
+    <li><a href="https://www.francaisauthentique.com/">Français Authentique</a></li>
+    <li><a href="https://ici.radio-canada.ca/ohdio">ICI Radio-Canada OHdio</a> and <a href="https://ici.radio-canada.ca/info">Radio-Canada news</a>: Canadian accent and topics</li>
+    <li>YouTube searches: "TCF Canada expression orale", "TCF Canada expression écrite" for model answers</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Free classes in Toronto</h3>
+   <ul>
+    <li><a href="https://www.ontario.ca/page/adult-learning-french-second-language">Ontario adult French as a second language</a>: assessment first, then a list of funded programs</li>
+    <li><a href="https://www.tcdsb.org/o/adulteducation/page/french-as-a-second-language">TCDSB adult FSL</a></li>
+    <li><a href="https://settlement.org/ontario/education/english-as-a-second-language-esl/esl-for-adults/can-i-take-the-linc-program-in-french">CLIC (French LINC)</a>: IRCC-funded; call 211 Ontario to find classes</li>
+   </ul>
+   <p class="alert" style="font-size:14px">Eligibility: TCDSB and CLIC are for citizens, permanent residents and refugees. On a work permit you may not qualify yet, so call before planning around them.</p>
+   <h3 style="margin-top:14px">Worth paying for</h3>
+   <ul>
+    <li><a href="https://www.italki.com/">italki</a> or <a href="https://preply.com/">Preply</a>: a tutor who knows TCF Canada and gives written corrections. Free tools can't mark writing and speaking.</li>
+   </ul>
+   <p class="alert" style="font-size:14px">Scam warning: anyone selling a TCF certificate without the test is a fraud, and using one can lead to an IRCC misrepresentation ban.</p>
+  </div>
+ </div>
+ <footer style="margin-top:34px">Rules, examples, quizzes and model answers on this page were written for practice. They are not official TCF material.</footer>
+</div></section>
+</main>
+
+<script src="content.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=ymd(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmtD=s=>parse(s).toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+const LP='https://www.lepointdufle.net/p/';
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const sayBtn=t=>`<button class="say" type="button" data-say="${esc(t)}" aria-label="Listen">${SPK}</button>`;
+
+const T=RAW.split('\n').filter(l=>l.trim()).map(l=>{const f=l.split('|');return {c:f[0],t:f[1],ch:f[2],bk:f[3],pg:f[4],r:f[5],ef:f[6],ee:f[7],q:f[8],o:f[9].split(';'),why:f[10],m:f[11]||'',lv:f[0].slice(0,2)}});
+const TC=Object.fromEntries(T.map(t=>[t.c,t]));
+const LVS=[{k:'A2',n:[3,4]},{k:'B1',n:[5,6]},{k:'B2',n:[7,8]},{k:'C1',n:[9,10]}];
+
+
+const phaseOf=i=>PH.findIndex(p=>i>=p.w[0]&&i<=p.w[1]);
+const rangeCodes=r=>{if(!r)return[];const [a,b]=r.split('-');const i=T.findIndex(t=>t.c===a),j=T.findIndex(t=>t.c===b);return T.slice(i,j+1).map(t=>t.c)};
+const WEEKS=W.map((w,i)=>({i,codes:rangeCodes(w[0]),theme:w[1],sk:w[2],exit:w[3],xtra:w[4]||[]}));
+const PLAN_WK={};WEEKS.forEach(w=>w.codes.forEach(c=>PLAN_WK[c]=w.i+1));
+
+/* ---------- skills ---------- */
+const SK=[{k:'co',n:'Listening',max:699,c:'var(--co)'},{k:'ce',n:'Reading',max:699,c:'var(--ce)'},{k:'ee',n:'Writing',max:20,c:'var(--ee)'},{k:'eo',n:'Speaking',max:20,c:'var(--eo)'}];
+const TBL={co:[[549,10],[523,9],[503,8],[458,7],[398,6],[369,5],[331,4]],ce:[[549,10],[524,9],[499,8],[453,7],[406,6],[375,5],[342,4]],ee:[[16,10],[14,9],[12,8],[10,7],[7,6],[6,5],[4,4]],eo:[[16,10],[14,9],[12,8],[10,7],[7,6],[6,5],[4,4]]};
+const nclc=(k,v)=>{if(v==null||v==='')return null;for(const [m,l] of TBL[k])if(+v>=m)return l;return 3};
+const lvlColor=l=>l>=7?'var(--ok)':l>=5?'var(--eo)':'var(--red)';
+const STG=['Not started','1 Learned','2 Drilled','3 Used','4 Mastered'];
+const SC=['var(--s0)','var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+
+/* ---------- state ---------- */
+const KEY='tcf-dash-v1';
+const defSet=()=>({v:2,start:'2026-12-14',exam:'2027-03-22'});
+const defProg=()=>({mods:{},quiz:{},checks:{},stage:{},notes:{},mastered:{},exit:{}});
+let S={settings:defSet(),progress:defProg(),mocks:[],study:[],errors:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){S.progress={...defProg(),...(s.progress||{})};S.mocks=s.mocks||[];S.study=s.study||[];S.errors=s.errors||[];if(s.settings?.v===2)S.settings=s.settings}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const stg=c=>+(S.progress.stage[c]||0);
+
+/* ---------- derived ---------- */
+function curWeek(){return Math.floor((parse(today)-parse(S.settings.start))/864e5/7)}
+function weekRange(i){const a=addDays(S.settings.start,i*7);return [a,addDays(a,6)]}
+function latest(){const out={};for(const m of [...S.mocks].sort((a,b)=>a.date<b.date?-1:1))for(const k of ['co','ce','ee','eo'])if(m[k]!=null&&m[k]!=='')out[k]={v:+m[k],date:m.date};return out}
+function lvStats(k){const ts=T.filter(t=>t.lv===k),n=ts.length;return {n,p3:ts.filter(t=>stg(t.c)>=3).length/n,p2:ts.filter(t=>stg(t.c)>=2).length/n}}
+function level(){
+ const L=latest(),ks=['co','ce','ee','eo'],has=ks.every(k=>L[k]);
+ const mn=has?Math.min(...ks.map(k=>nclc(k,L[k].v))):null;
+ let cur=null;
+ for(const l of LVS){const st=lvStats(l.k);if(st.p3>=.8&&mn!=null&&mn>=l.n[0])cur=l.k}
+ return {cur,mn,has,L};
+}
+function errByTopic(){const m={};for(const e of S.errors)if(e.topic)m[e.topic]=(m[e.topic]||0)+(+e.n||1);return m}
+function mins(e){return ['co','ce','ee','eo','gr','vo'].reduce((a,k)=>a+(+e[k]||0),0)}
+
+/* ---------- header ---------- */
+function renderHead(){
+ const cw=curWeek(),exD=Math.round((parse(S.settings.exam)-parse(today))/864e5);
+ const [a,b]=weekRange(Math.max(cw,0));
+ const hrs=S.study.filter(e=>e.date>=a&&e.date<=b).reduce((s,e)=>s+mins(e),0)/60;
+ const core=T.filter(t=>t.lv!=='C1'),c3=core.filter(t=>stg(t.c)>=3).length;
+ $('#stats').innerHTML=[
+  [exD>=0?exD:0,exD>=0?'days to the exam':'exam date passed'],
+  [cw<0?fmtD(S.settings.start):'Week '+Math.min(cw+1,24)+(cw<15?' / 15':''),cw<0?'week 1 starts':cw<15?'of the exam plan':'C1 stage'],
+  [hrs.toFixed(1)+' h','this week, of 30'],
+  [c3+' / '+core.length,'B2-path topics at stage 3+']
+ ].map(([x,s])=>`<div class="stat"><b>${esc(x)}</b><span>${esc(s)}</span></div>`).join('');
+ $('#d-start').value=S.settings.start;$('#d-exam').value=S.settings.exam;
+ const lv=level();
+ $('#steps').innerHTML=LVS.map((l,i)=>{const st=lvStats(l.k);const h=40+i*20;
+  return `<div class="step${lv.cur===l.k?' here':''}" style="height:${h}%"><div class="f2" style="height:${st.p2*100}%"></div><div class="f3" style="height:${st.p3*100}%"></div>${l.k==='B2'?'<span class="flag">March target</span>':l.k==='C1'?'<span class="flag c1">After March</span>':''}<div class="lab" style="color:${st.p3>.55?'#13296e':'#fff'}"><b>${l.k}</b>${Math.round(st.p3*100)} %</div></div>`}).join('');
+ $('#stepcap').innerHTML=LVS.map(l=>`<span>NCLC ${l.n[0]}–${l.n[1]}<br>${lvStats(l.k).n} topics</span>`).join('');
+ let v;
+ if(lv.cur)v=`You are at <b>${lv.cur}</b>.`;else v='Level not confirmed yet: A2 is your starting point.';
+ const next=LVS[lv.cur?LVS.findIndex(l=>l.k===lv.cur)+1:0];
+ if(next){const st=lvStats(next.k),need=Math.max(0,Math.ceil(.8*st.n)-Math.round(st.p3*st.n));
+  const parts=[];if(need)parts.push(`${need} more ${next.k} topic${need>1?'s':''} at stage 3+`);
+  if(!lv.has)parts.push('a mock with all four skills');else if(lv.mn<next.n[0])parts.push(`NCLC ${next.n[0]} in your weakest skill (now ${lv.mn<4?'below 4':lv.mn})`);
+  v+=parts.length?` For ${next.k} you need ${parts.join(' and ')}.`:'';}
+ $('#verdict').innerHTML=v;
+}
+
+/* ---------- dashboard ---------- */
+function chipFor(c){const t=TC[c],s=stg(c);return `<button type="button" class="chip" data-topic="${c}" title="${esc(t.t)}"><i style="background:${SC[s]}"></i>${c}</button>`}
+function renderHome(){
+ const cw=curWeek(),wi=Math.min(Math.max(cw,0),23),w=WEEKS[wi];
+ $('#home-title').textContent=cw<0?`Week 1 starts ${fmtD(S.settings.start)}`:`Week ${wi+1}: ${w.theme}`;
+ const todo=w.codes.filter(c=>stg(c)<2);
+ const behind=WEEKS.slice(0,wi).flatMap(x=>x.codes).filter(c=>stg(c)<2);
+ let h='';
+ if(w.codes.length)h+=`<div class="lbl">This week's grammar</div>${w.codes.map(chipFor).join('')}<p class="note">${todo.length?todo.length+' still below stage 2 (drilled).':'All drilled. Now use them in your writing and speaking.'}</p>`;
+ else h+=`<p>No new grammar this week. ${w.sk[0]}.</p>`;
+ if(behind.length)h+=`<div class="lbl">Behind from earlier weeks</div>${behind.slice(0,10).map(chipFor).join('')}${behind.length>10?`<span class="note"> and ${behind.length-10} more</span>`:''}`;
+ h+=`<div class="lbl">Exit test</div><p style="margin:0">${esc(w.exit)}</p>`;
+ if(wi===8)h+=`<p class="alert">Decision week: if any skill is below NCLC 5 on this week's mock, move the test to May now.</p>`;
+ $('#nextup').innerHTML=h;
+ const [a]=weekRange(wi),days=[...Array(7)].map((_,k)=>addDays(a,k));
+ const by=Object.fromEntries(S.study.map(e=>[e.date,e]));
+ const tot=days.reduce((s,d)=>s+(by[d]?mins(by[d]):0),0)/60;
+ const segs=[['co','var(--co)'],['ce','var(--ce)'],['ee','var(--ee)'],['eo','var(--eo)'],['gr','var(--s3)'],['vo','var(--s1)']];
+ const max=360;
+ $('#hours').innerHTML=`<div><span class="big">${tot.toFixed(1)}</span> <span class="note">of 30 hours</span></div><div class="hbar"><i style="width:${Math.min(100,tot/30*100)}%;background:${tot>=30?'var(--ok)':'var(--blue)'}"></i></div>
+ <div class="days">${days.map(d=>{const e=by[d];return `<div style="height:${e?Math.min(100,mins(e)/max*100):2}%" title="${fmtD(d)}: ${e?mins(e):0} min">${e?segs.map(([k,c])=>+e[k]?`<span style="height:${(+e[k])/mins(e)*100}%;background:${c}"></span>`:'').join(''):''}</div>`}).join('')}</div>
+ <div class="dlab">${days.map(d=>`<span>${parse(d).toLocaleDateString('en-CA',{weekday:'narrow'})}</span>`).join('')}</div>
+ <p class="note" style="margin-top:8px">${S.study.length?'Bars show minutes per day by skill.':'Log your first day on the Study & error logs tab.'} Target: 4 h on weekdays, 5–6 h at weekends.</p>`;
+ const eb=errByTopic(),top=Object.entries(eb).sort((x,y)=>y[1]-x[1]).slice(0,6);
+ $('#revisit').innerHTML=top.length?`<p class="note" style="margin-top:0">Topics with the most logged errors. Go back to these first.</p><ul class="tasks">${top.map(([c,n])=>`<li><button type="button" class="chip" data-topic="${c}"><i style="background:${SC[stg(c)]}"></i>${c}</button><span>${esc(TC[c]?.t||'')} <b>· ${n}</b></span></li>`).join('')}</ul>`:'<p class="note">Nothing yet. Each mistake you add to the error log, tagged with a topic, shows up here ranked by how often it happens.</p>';
+ const L=latest(),lo=3,hi=10,x=l=>((Math.min(Math.max(l,lo),hi)-lo)/(hi-lo))*100;
+ $('#ready-sub').textContent=Object.keys(L).length?'Red line = NCLC 7, the category minimum in every skill.':'No mock logged yet. Mock 1 is planned for week 5.';
+ $('#ladder').innerHTML=SK.map(s=>{const r=L[s.k],l=r?nclc(s.k,r.v):null;
+  return `<div class="lrow"><div class="nm">${s.n}</div><div class="track">${r?`<div class="fill" style="width:${Math.max(x(l),14)}%;background:${s.c}"><span>NCLC ${l<4?'<4':l}</span></div>`:'<span class="empty">Not tested yet</span>'}<div class="goal" style="left:${x(7)}%"></div></div></div>`}).join('')+`<div class="axis"><span></span><div>${[4,5,6,7,8,9,10].map(l=>`<i style="left:${x(l)}%">${l}</i>`).join('')}</div></div>`;
+}
+
+/* ---------- plan ---------- */
+const ck=id=>!!S.progress.checks[id];
+function cb(id,label){return `<li><input type="checkbox" id="c-${id}" data-chk="${id}" ${ck(id)?'checked':''}><label for="c-${id}" class="${ck(id)?'done':''}">${esc(label)}</label></li>`}
+function weekBody(w){
+ const ex=S.progress.exit[w.i]||'';
+ const [a,b]=weekRange(w.i);
+ const words=S.study.filter(e=>e.date>=a&&e.date<=b).reduce((s,e)=>s+(+e.w||0),0);
+ return `<div class="wkgrid"><div>
+  ${w.xtra.length?`<div class="lbl">Do first</div><ul class="tasks">${w.xtra.map((t,j)=>cb(`p${w.i}-x${j}`,t)).join('')}</ul>`:''}
+  <div class="lbl">Grammar</div>${w.codes.length?w.codes.map(chipFor).join(''):'<p class="note" style="margin:0">No new topics this week.</p>'}
+  <div class="lbl">Skills</div><ul class="tasks">${w.sk.map((t,j)=>cb(`p${w.i}-s${j}`,t)).join('')}</ul>
+ </div><div>
+  <div class="lbl">Vocabulary: ${esc(w.theme)}</div>
+  ${w.i<15||w.theme!=='Review'?`<div class="hbar"><i style="width:${Math.min(100,words/210*100)}%;background:var(--s1)"></i></div><span class="note">${words} of 210 new words logged (30 a day)</span>`:''}
+  <div class="lbl">Exit test</div><p style="margin:0">${esc(w.exit)}</p>
+  <div class="pf"><button type="button" class="p" data-exit="${w.i}" data-v="pass" aria-pressed="${ex==='pass'}">Passed</button><button type="button" class="f" data-exit="${w.i}" data-v="fail" aria-pressed="${ex==='fail'}">Not yet</button></div>
+  ${w.i===8?'<p class="alert">Decision point: any skill below NCLC 5 → move the test to May right away.</p>':''}
+  ${w.i===12?'<p class="alert">You need NCLC 7 in all four skills on two mocks in a row by the end of this week.</p>':''}
+ </div></div>`;
+}
+function renderPlan(){
+ const cw=curWeek(),wi=Math.min(Math.max(cw,0),23),w=WEEKS[wi];
+ $('#phases').innerHTML=PH.map(p=>{const wd=(p.w[1]-p.w[0]+1)/24*100;return `<div style="width:${wd}%;background:${p.c}">${p.n}</div>`}).join('')+`<span class="exm" style="left:${14.5/24*100}%" title="Exam week"></span>`+(cw>=0&&cw<24?`<span class="now" style="left:${(cw+.5)/24*100}%" title="Today"></span>`:'');
+ $('#plabels').innerHTML=`<span>Week 1: ${fmtD(S.settings.start)}</span><span>Yellow line: exam week ${fmtD(weekRange(14)[0])}–${fmtD(weekRange(14)[1])}</span><span>Week 24: ${fmtD(weekRange(23)[1])}</span>`;
+ $('#wkcard').innerHTML=`<div class="wkcard"><h3>${cw<0?'Starting':'This week'}: week ${wi+1}<small>${fmtD(weekRange(wi)[0])}–${fmtD(weekRange(wi)[1])} · ${PH[phaseOf(wi)].n}</small></h3>${weekBody(w)}</div>`;
+ $('#weeks').innerHTML=WEEKS.map(w=>{const ex=S.progress.exit[w.i];
+  return `<details class="week${w.i===wi?' cur':''}"><summary><b>Week ${w.i+1}</b><span class="ph">${fmtD(weekRange(w.i)[0])} · ${w.codes.length?w.codes[0]+(w.codes.length>1?'–'+w.codes[w.codes.length-1]:''):esc(w.sk[0])}</span><span class="res" style="color:${ex==='pass'?'var(--ok)':ex==='fail'?'var(--red)':'var(--mute)'}">${ex==='pass'?'Passed':ex==='fail'?'Not yet':w.i===14?'Exam':''}</span></summary><div class="body">${weekBody(w)}</div></details>`}).join('');
+}
+
+/* ---------- grammar ---------- */
+let curT='A2.1',flt='all';
+function renderFilters(){
+ const f=[['all','All 68'],['A2','A2'],['B1','B1'],['B2','B2'],['C1','C1'],['week','This week'],['todo','Below stage 2']];
+ $('#filters').innerHTML=f.map(([k,n])=>`<button type="button" data-flt="${k}" aria-pressed="${flt===k}">${n}</button>`).join('');
+}
+function renderList(){
+ const cw=Math.min(Math.max(curWeek(),0),23);
+ const ok=t=>flt==='all'||t.lv===flt||(flt==='week'&&WEEKS[cw].codes.includes(t.c))||(flt==='todo'&&stg(t.c)<2);
+ const eb=errByTopic();
+ $('#tlist').innerHTML=LVS.map(l=>{const ts=T.filter(t=>t.lv===l.k&&ok(t));if(!ts.length)return '';const st=lvStats(l.k);
+  return `<h4><span>${l.k} · ${ts.length} topic${ts.length>1?'s':''}</span><span class="note">${Math.round(st.p3*100)} % at stage 3+</span></h4>`+ts.map(t=>{const s=stg(t.c);
+  return `<button type="button" class="trow" data-topic="${t.c}" aria-current="${t.c===curT}"><code>${t.c}</code><span>${esc(t.t)}${eb[t.c]?` <span class="tag" style="background:var(--red)">${eb[t.c]} err</span>`:''}</span><span style="display:grid;justify-items:end;gap:3px"><span class="sdot">${[1,2,3,4].map(k=>`<i style="${k<=s?'background:'+SC[s]:''}"></i>`).join('')}</span><span class="wk">wk ${PLAN_WK[t.c]}</span></span></button>`}).join('')}).join('')||'<p class="note">No topics match this filter.</p>';
+}
+let qa={},tq=null;
+function renderTopic(){
+ const t=TC[curT],s=stg(t.c),m=MODS.find(x=>x.id===t.m),sc=m?S.progress.quiz[m.id]:null,eb=errByTopic()[t.c];
+ const errs=S.errors.filter(e=>e.topic===t.c);
+ $('#tdet').innerHTML=`<div class="panel">
+  <p class="note" style="margin:0">${t.c} · ${t.lv} · planned for week ${PLAN_WK[t.c]}${S.progress.mastered[t.c]?' · mastered '+esc(fmtD(S.progress.mastered[t.c])):''}</p>
+  <h3 style="margin-top:4px">${esc(t.t)}</h3>
+  <div class="lbl">Your stage</div>
+  <div class="stages">${STG.map((n,k)=>`<button type="button" data-stage="${k}" aria-pressed="${s===k}" style="${s===k?'background:'+SC[k]:''}">${n}</button>`).join('')}</div>
+  <div class="lbl">Rule</div><p style="margin:0 0 10px">${esc(t.r)}</p>
+  <ul class="ex"><li>${sayBtn(t.ef)}<div><div class="fr">${esc(t.ef)}</div><div class="en">${esc(t.ee)}</div></div></li></ul>
+  <div class="quiz" id="tcheck"><div class="lbl">Quick check</div><div class="q"><p>${esc(t.q)}</p><div class="opts">${order(t.o,t.c).map(i=>`<button type="button" class="opt" data-tc="${i}">${esc(t.o[i])}</button>`).join('')}</div><div class="why" hidden>${esc(t.why)}</div></div></div>
+  <div class="grid2" style="gap:16px"><div><div class="lbl">Textbook</div><p style="margin:0">${BOOK[t.bk]}: chapter « ${esc(t.ch)} »</p></div>
+  <div><div class="lbl">Free exercises</div><ul class="rules" style="margin:0">${t.pg?`<li><a href="${LP+t.pg}.htm">Le Point du FLE</a></li>`:''}<li><a href="https://apprendre.tv5monde.com/fr">TV5Monde</a> or <a href="https://www.kwiziq.com/">Kwiziq</a>: search « ${esc(t.ch)} »</li></ul></div></div>
+  <div class="lbl">Notes on your errors</div><textarea id="tnote" style="min-height:70px" lang="fr" placeholder="Patterns to watch for this topic">${esc(S.progress.notes[t.c]||'')}</textarea>
+  ${errs.length?`<div class="lbl">From your error log (${eb})</div><ul class="rules">${errs.slice(0,5).map(e=>`<li><s>${esc(e.wrong)}</s> → ${esc(e.right||'')}</li>`).join('')}</ul>`:''}
+  ${m?`<details class="deep" open><summary>Full lesson and 4-question quiz${sc!=null?` · best ${sc} %`:''}</summary>
+   <ul class="rules">${m.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+   <ul class="ex">${m.ex.map(e=>`<li>${sayBtn(e[0])}<div><div class="fr">${esc(e[0])}</div><div class="en">${esc(e[1])}</div></div></li>`).join('')}</ul>
+   <div class="quiz">${m.quiz.map((q,qi)=>`<div class="q" data-q="${qi}"><p>${qi+1}. ${esc(q[0])}</p><div class="opts">${order(q[1],m.id+qi).map(oi=>`<button type="button" class="opt" data-oi="${oi}">${esc(q[1][oi])}</button>`).join('')}</div><div class="why" hidden>${esc(q[2])}</div></div>`).join('')}
+   <div><button class="btn alt sm" type="button" id="qreset">Try again</button><span class="score" id="qscore"></span></div></div>
+  </details>`:''}
+ </div>`;
+ qa={};
+}
+const order=(opts,seed)=>{const ix=opts.map((_,i)=>i);let h=7;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;for(let i=ix.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[ix[i],ix[j]]=[ix[j],ix[i]]}return ix};
+function setStage(c,k){
+ S.progress.stage[c]=k;if(!k)delete S.progress.stage[c];
+ if(k===4&&!S.progress.mastered[c])S.progress.mastered[c]=today;
+ if(k<4)delete S.progress.mastered[c];
+ saveProgress();renderAllLight();renderTopic();
+}
+function renderGrammar(){renderFilters();renderList();renderTopic()}
+
+/* ---------- writing ---------- */
+const FMT=[['co','Listening','39 Q · 35 min','/699'],['ce','Reading','39 Q · 60 min','/699'],['ee','Writing','3 tasks · 60 min','/20'],['eo','Speaking','3 tasks · 12 min','/20']];
+function renderWriting(){
+ $('#fmt').innerHTML=FMT.map(f=>`<div style="border-color:var(--${f[0]})"><b>${f[1]}</b><span>${f[2]}</span><span>scored ${f[3]}</span></div>`).join('');
+ $('#ee').innerHTML=EE.map((t,i)=>`<div class="task"><h3>${t.n} <span class="note">(${t.r[0]}–${t.r[1]} words)</span></h3>
+  <div class="grid2"><div><div class="prompt">${esc(t.p)}</div>
+   <details><summary style="cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--blue)">Show a model answer</summary><div class="model">${t.m.map(p=>`<p>${esc(p)}</p>`).join('')}</div><p class="note">${esc(t.tip)}</p></details></div>
+   <div><label for="ta-${i}" class="note">Your draft (kept in this browser)</label><textarea id="ta-${i}" data-ta="${i}" spellcheck="false" lang="fr"></textarea><p class="wc" id="wc-${i}"></p></div></div></div>`).join('');
+ EE.forEach((t,i)=>{let v='';try{v=localStorage.getItem('tcf-ee-'+i)||''}catch(e){}$('#ta-'+i).value=v;wc(i)});
+}
+function wc(i){const v=$('#ta-'+i).value.trim(),n=v?v.split(/\s+/).length:0,[a,b]=EE[i].r,el=$('#wc-'+i);el.className='wc '+(n===0?'':n<a||n>b?'bad':'good');el.innerHTML=`<b>${n}</b> words · target ${a}–${b}`}
+
+/* ---------- speaking ---------- */
+let di=0;
+function renderSpeaking(){
+ $('#eo').innerHTML=EO.map(t=>`<div class="task"><h3>${t.n} <span class="note">(${t.d})</span></h3><div class="grid2"><div><div class="prompt">${esc(t.p)}</div><p class="note">${esc(t.tip)}</p></div><div><b>Sample answer, line by line</b><ul class="ex">${t.lines.map(l=>`<li>${sayBtn(l)}<div class="fr">${esc(l)}</div></li>`).join('')}</ul></div></div></div>`).join('');
+ renderDictee();
+}
+function renderDictee(){
+ $('#dictee').innerHTML=`<div style="display:flex;gap:10px;align-items:center">${sayBtn(DIC[di])}<span class="note">Sentence ${di+1} of ${DIC.length}</span></div>
+ <label for="dic-in" class="note">What you heard</label><input type="text" id="dic-in" lang="fr" autocomplete="off" spellcheck="false">
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="dic-check">Check</button><button class="btn alt" type="button" id="dic-next">Next sentence</button></div><div id="dic-out"></div>`;
+}
+const norm=w=>w.toLowerCase().replace(/[.,!?;:«»"]/g,'').replace(/’/g,'\'');
+function checkDictee(){const want=DIC[di].split(/\s+/),got=$('#dic-in').value.trim().split(/\s+/).map(norm);let bad=0;
+ const html=want.map((w,i)=>{const ok=norm(w)===got[i];if(!ok)bad++;return `<span class="${ok?'':'x'}">${esc(w)}</span>`}).join(' ');
+ $('#dic-out').innerHTML=`<p class="diff">${html}</p><p class="note">${bad?bad+' word'+(bad>1?'s':'')+' to review (underlined).':'Perfect.'}</p>`}
+
+/* ---------- mocks ---------- */
+function renderMocks(){
+ const ms=[...S.mocks].sort((a,b)=>a.date<b.date?1:-1);
+ $('#mock-title').textContent=ms.length?`Mock tests: ${ms.length} logged`:'Mock tests';
+ $('#mocklist').innerHTML=ms.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Source</th>${SK.map(s=>`<th>${s.n}</th>`).join('')}<th>Result</th><th></th></tr></thead><tbody>${ms.map(m=>{
+  const ls=SK.map(s=>m[s.k]==null||m[s.k]===''?null:nclc(s.k,m[s.k])),got=ls.filter(x=>x!=null);
+  const wk=got.length?SK[ls.indexOf(Math.min(...got))].n:'';
+  const res=got.length===4?(Math.min(...got)>=7?'<b style="color:var(--ok)">NCLC 7 in all four</b>':`Weakest: ${wk}`):(got.length?`Weakest so far: ${wk}`:'');
+  return `<tr><td>${esc(fmtD(m.date))}</td><td>${esc(m.src||'')}</td>${SK.map((s,i)=>{const v=m[s.k];if(v==null||v==='')return '<td></td>';const l=ls[i];return `<td class="n">${esc(v)} <span class="pill" style="background:${lvlColor(l)}">${l<4?'<4':l}</span></td>`}).join('')}<td>${res}</td><td><button class="del" type="button" data-del="mocks:${esc(m.id)}">Delete</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">Nothing logged yet. Mock 1 (baseline) is planned for week 5.</p>';
+ $('#legend').innerHTML=SK.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')+'<span><i style="background:var(--red);height:2px"></i>NCLC 7</span>';
+ draw();
+}
+function draw(){
+ const svg=$('#chart'),W2=svg.clientWidth||600,H=260,p={l:34,r:14,t:12,b:28};
+ const ms=[...S.mocks].sort((a,b)=>a.date<b.date?-1:1),y=l=>p.t+(1-(l-3)/7)*(H-p.t-p.b);
+ let g='';
+ for(let l=4;l<=10;l+=2)g+=`<line x1="${p.l}" x2="${W2-p.r}" y1="${y(l)}" y2="${y(l)}" stroke="var(--rule)"/><text x="${p.l-8}" y="${y(l)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${l}</text>`;
+ g+=`<line x1="${p.l}" x2="${W2-p.r}" y1="${y(7)}" y2="${y(7)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/><text x="${W2-p.r}" y="${y(7)-6}" text-anchor="end" font-size="12" fill="var(--red)">NCLC 7</text>`;
+ if(!ms.length)g+=`<text x="${W2/2}" y="${H/2+30}" text-anchor="middle" font-size="14" fill="var(--mute)">Your levels will be drawn here</text>`;
+ else{const t0=parse(ms[0].date)-0,span=Math.max(parse(ms[ms.length-1].date)-t0,1);
+  const x=d=>ms.length===1?(p.l+W2-p.r)/2:p.l+12+((parse(d)-t0)/span)*(W2-p.l-p.r-24);
+  for(const s of SK){const pts=ms.filter(m=>m[s.k]!=null&&m[s.k]!=='').map(m=>[x(m.date),y(Math.max(nclc(s.k,m[s.k]),3))]);
+   if(pts.length>1)g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2.5" points="${pts.map(q=>q.join(',')).join(' ')}"/>`;
+   g+=pts.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="${s.c}"/>`).join('')}
+  g+=`<text x="${p.l+12}" y="${H-8}" font-size="12" fill="var(--mute)">${esc(fmtD(ms[0].date))}</text>`;
+  if(ms.length>1)g+=`<text x="${W2-p.r-12}" y="${H-8}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(fmtD(ms[ms.length-1].date))}</text>`}
+ svg.setAttribute('viewBox',`0 0 ${W2} ${H}`);svg.innerHTML=g;
+}
+
+/* ---------- logs ---------- */
+function renderLogs(){
+ const st=[...S.study].sort((a,b)=>a.date<b.date?1:-1).slice(0,21);
+ $('#studylist').innerHTML=st.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Minutes</th><th>Split</th><th>Words</th><th></th></tr></thead><tbody>${st.map(e=>`<tr><td>${esc(fmtD(e.date))}</td><td class="n">${mins(e)}</td><td class="note">${[['co','L'],['ce','R'],['ee','W'],['eo','S'],['gr','G'],['vo','V']].filter(([k])=>+e[k]).map(([k,n])=>n+' '+esc(e[k])).join(' · ')}</td><td class="n">${esc(e.w||0)}</td><td><button class="del" type="button" data-del="study:${esc(e.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div><p class="note">L listening, R reading, W writing, S speaking, G grammar, V vocabulary. Showing the last 21 days.</p>`:'<p class="note">No days logged yet.</p>';
+ const es=[...S.errors].sort((a,b)=>(+b.n||1)-(+a.n||1)||(a.last<b.last?1:-1));
+ $('#errlist').innerHTML=es.length?`<div class="scroll"><table class="stack"><thead><tr><th>Mistake → correction</th><th>Topic</th><th>Times</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td><s>${esc(e.wrong)}</s><br>${esc(e.right||'')}</td><td>${e.topic&&TC[e.topic]?`<button type="button" class="chip" data-topic="${esc(e.topic)}">${esc(e.topic)}</button>`:''}</td><td class="n">${esc(e.n||1)} <button class="inc" type="button" data-inc="${esc(e.id)}" aria-label="Happened again">+1</button></td><td><button class="del" type="button" data-del="errors:${esc(e.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">No mistakes logged yet.</p>';
+}
+$('#e-topic').innerHTML='<option value="">No topic</option>'+LVS.map(l=>`<optgroup label="${l.k}">${T.filter(t=>t.lv===l.k).map(t=>`<option value="${t.c}">${t.c} ${esc(t.t)}</option>`).join('')}</optgroup>`).join('');
+$('#nclc').innerHTML=[10,9,8,7,6,5,4].map(l=>`<tr class="${l===7?'t7':''}"><td>${l===10?'10+':l}</td>${['co','ce','ee','eo'].map(k=>{const t=TBL[k],i=t.findIndex(r=>r[1]===l),lo=t[i][0],hi=i?t[i-1][0]-1:(k==='co'||k==='ce'?699:20);return `<td>${lo===hi?lo:lo+'–'+hi}</td>`}).join('')}</tr>`).join('');
+
+/* ---------- backup ---------- */
+const backup=()=>JSON.stringify({app:'tcf-dashboard',v:2,saved:today,settings:S.settings,progress:S.progress,mocks:S.mocks,study:S.study,errors:S.errors});
+const bmsg=t=>$('#bk-msg').textContent=t;
+$('#bk-copy').addEventListener('click',async()=>{const b=backup();$('#bk-text').value=b;try{await navigator.clipboard.writeText(b);bmsg('Backup copied. Paste it into a note or file to keep it.')}catch(e){$('#bk-text').select();bmsg('Copying was blocked: the backup is in the box, selected. Press Cmd+C.')}});
+if(!window.claude?.use){$('#bk-dl').hidden=false;$('#bk-where').textContent='On this site your progress is saved only in this browser. Download or copy a backup regularly, and use Restore to move it to another browser or device.'}
+$('#bk-dl').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='tcf-backup-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+$('#bk-restore').addEventListener('click',()=>{
+ let d;try{d=JSON.parse($('#bk-text').value)}catch(e){bmsg('That is not a valid backup: paste the whole text.');return}
+ if(d?.app!=='tcf-dashboard'){bmsg('That text is not a backup from this dashboard.');return}
+ if(d.settings?.start&&d.settings?.exam)S.settings={...defSet(),...d.settings};
+ const o=defProg();for(const k in o)o[k]={...(d.progress?.[k]||{})};S.progress=o;
+ saveSettings();saveProgress();
+ for(const n of ['mocks','study','errors'])for(const it of (Array.isArray(d[n])?d[n]:[]))if(it&&typeof it.id==='string')saveItem(n,it);
+ renderAllLight();renderPlan();bmsg('Restored the backup from '+(d.saved||'an earlier date')+'.');
+});
+
+/* ---------- routing ---------- */
+const VIEWS=['home','plan','grammar','writing','speaking','mocks','logs','resources'];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';
+ for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
+ document.body.dataset.view=v;
+ document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+ if(v==='mocks')draw()}
+addEventListener('hashchange',()=>{route();scrollTo({top:$('nav.tabs').offsetTop,behavior:'auto'})});
+function goTopic(c){curT=c;if(flt!=='all'&&!(flt===TC[c].lv)){flt='all';renderFilters()}renderList();renderTopic();if(location.hash!=='#grammar')location.hash='grammar';setTimeout(()=>{if(innerWidth<900)$('#tdet').scrollIntoView({block:'start'})},30)}
+
+/* ---------- persistence ---------- */
+let db=null,base=null,live=false;const wq={};
+const sync=m=>$('#sync').textContent=m;
+function put(doc,data){saveLocal();if(!live)return;clearTimeout(wq[doc]?.t);
+ wq[doc]={...(wq[doc]||{}),t:setTimeout(()=>{const prev=wq[doc].p||Promise.resolve();
+  wq[doc].p=prev.then(()=>db.doc(base+'/'+doc).set(JSON.parse(JSON.stringify(data())))).then(()=>sync('Saved to your account')).catch(e=>sync(e?.code==='quota_exceeded'?'Account storage full: saved in this browser':'Saved in this browser only'))},700)}}
+const saveSettings=()=>put('settings2',()=>S.settings);
+const saveProgress=()=>put('progress',()=>S.progress);
+const col=name=>db.doc(base+'/'+name).collection('items');
+async function saveItem(name,item){const arr=S[name],i=arr.findIndex(x=>x.id===item.id);if(i>=0)arr[i]=item;else arr.push(item);saveLocal();renderAllLight();
+ if(live){try{await col(name).doc(item.id).set({...item})}catch(e){sync('Saved in this browser only')}}}
+async function delItem(name,id){S[name]=S[name].filter(x=>x.id!==id);saveLocal();renderAllLight();
+ if(live){try{await col(name).doc(id).delete()}catch(e){}}}
+(async()=>{
+ const c=window.claude;if(!c?.use){sync('Saved in this browser');return}
+ let user,d;try{[d,user]=await Promise.all([c.use('db'),c.use('user')])}catch(e){}
+ const uid=user?await user.id().catch(()=>null):null;
+ if(!d||!uid){sync('Saved in this browser');return}
+ db=d;base='data/users/'+uid;sync('Connecting…');
+ const timer=setTimeout(()=>sync('Account not reachable yet: saved in this browser'),10000);
+ const got={};const need=['settings2','progress','mocks','study','errors'];
+ const fin=n=>{got[n]=true;if(need.every(k=>got[k])&&!live){live=true;clearTimeout(timer);sync('Saved to your account')}};
+ const docSub=(name,apply,local)=>db.doc(base+'/'+name).onSnapshot(s=>{
+  if(s.metadata.fromCache&&!s.exists)return;
+  if(s.exists){apply(s.data());saveLocal();renderAllLight()}
+  else if(!s.metadata.fromCache&&!got[name])db.doc(base+'/'+name).set(JSON.parse(JSON.stringify(local()))).catch(()=>{});
+  if(!s.metadata.fromCache)fin(name)},()=>{clearTimeout(timer);sync('Saved in this browser only')});
+ docSub('settings2',v=>{S.settings={...defSet(),...v}},()=>S.settings);
+ docSub('progress',v=>{const o=defProg();for(const k in o)o[k]={...(v[k]||{})};S.progress=o},()=>S.progress);
+ for(const name of ['mocks','study','errors'])col(name).onSnapshot(q=>{
+  if(q.metadata.fromCache&&q.empty)return;
+  if(q.empty&&!q.metadata.fromCache&&!got[name]&&S[name].length){for(const m of S[name])col(name).doc(m.id).set({...m}).catch(()=>{})}
+  else{S[name]=q.docs.map(x=>({...x.data(),id:x.id}));saveLocal();renderAllLight()}
+  if(!q.metadata.fromCache)fin(name)},()=>{});
+})();
+
+/* ---------- speech ---------- */
+let tts=null,speaking=null;
+function setSay(b){document.querySelectorAll('.say.on').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on');speaking=b}
+async function say(text,btn){
+ if(speaking===btn){try{tts?tts.stop():speechSynthesis.cancel()}catch(e){}setSay(null);return}
+ setSay(btn);
+ if(tts){try{await tts.speak(text,{language:'fr',rate:.95})}catch(e){if(e?.code==='not_granted'){tts=null;}}if(speaking===btn)setSay(null);return}
+ try{const u=new SpeechSynthesisUtterance(text);u.lang='fr-FR';u.rate=.92;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{if(speaking===btn)setSay(null)};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){setSay(null)}
+}
+if('speechSynthesis' in window)document.body.classList.add('tts-on');
+(async()=>{try{const t=await window.claude?.use?.('tts');if(t){tts=t;document.body.classList.add('tts-on')}}catch(e){}})();
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-say]');if(s){say(s.dataset.say,s);return}
+ const tp=e.target.closest('[data-topic]');if(tp){goTopic(tp.dataset.topic);return}
+ const fb=e.target.closest('[data-flt]');if(fb){flt=fb.dataset.flt;renderFilters();renderList();return}
+ const sb=e.target.closest('[data-stage]');if(sb){setStage(curT,+sb.dataset.stage);return}
+ const tc=e.target.closest('[data-tc]');if(tc){const box=tc.closest('.q');if(box.dataset.done)return;box.dataset.done=1;const ok=tc.dataset.tc==='0';tc.classList.add(ok?'right':'wrong');if(!ok)box.querySelector('[data-tc="0"]').classList.add('right');box.querySelector('.why').hidden=false;return}
+ const op=e.target.closest('[data-oi]');if(op){
+  const qd=op.closest('.q'),qi=+qd.dataset.q;if(qi in qa)return;
+  const m=MODS.find(x=>x.id===TC[curT].m),oi=+op.dataset.oi;qa[qi]=oi===0;
+  op.classList.add(oi===0?'right':'wrong');if(oi!==0)qd.querySelector('[data-oi="0"]').classList.add('right');qd.querySelector('.why').hidden=false;
+  const n=Object.keys(qa).length;
+  if(n===m.quiz.length){const pc=Math.round(100*Object.values(qa).filter(Boolean).length/n);
+   $('#qscore').textContent=pc+' %'+(pc>=80?(stg(curT)<2?' · that is stage 2: drilled':' · well done'):' · review and retry');
+   const best=S.progress.quiz[m.id];if(best==null||pc>best){S.progress.quiz[m.id]=pc;saveProgress()}
+   if(pc>=80&&stg(curT)<2)setTimeout(()=>setStage(curT,2),900)}
+  return}
+ if(e.target.id==='qreset'){renderTopic();return}
+ if(e.target.id==='dic-check'){checkDictee();return}
+ if(e.target.id==='dic-next'){di=(di+1)%DIC.length;renderDictee();return}
+ const ex=e.target.closest('[data-exit]');if(ex){const i=ex.dataset.exit,v=ex.dataset.v;if(S.progress.exit[i]===v)delete S.progress.exit[i];else S.progress.exit[i]=v;saveProgress();renderPlan();return}
+ const inc=e.target.closest('[data-inc]');if(inc){const it=S.errors.find(x=>x.id===inc.dataset.inc);if(it)saveItem('errors',{...it,n:(+it.n||1)+1,last:today});return}
+ const del=e.target.closest('[data-del]');if(del){const [n,id]=del.dataset.del.split(':');delItem(n,id);return}
+});
+document.addEventListener('change',e=>{
+ const c=e.target.dataset.chk;
+ if(c){if(e.target.checked)S.progress.checks[c]=true;else delete S.progress.checks[c];saveProgress();e.target.nextElementSibling.className=e.target.checked?'done':'';return}
+ if(e.target.id==='d-start'||e.target.id==='d-exam'){const st=$('#d-start').value,ex=$('#d-exam').value;
+  if(st&&ex&&ex>st){S.settings={...S.settings,start:st,exam:ex};saveSettings();renderAllLight();renderPlan()}else{$('#d-start').value=S.settings.start;$('#d-exam').value=S.settings.exam}}
+ if(e.target.id==='tnote'){const v=e.target.value.slice(0,1000);if(v)S.progress.notes[curT]=v;else delete S.progress.notes[curT];saveProgress()}
+});
+document.addEventListener('input',e=>{const i=e.target.dataset.ta;if(i!=null){wc(+i);try{localStorage.setItem('tcf-ee-'+i,e.target.value)}catch(x){}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='dic-in'){e.preventDefault();checkDictee()}});
+const num=id=>{const x=$('#'+id).value;return x===''?null:Math.max(0,+x)};
+$('#mockform').addEventListener('submit',e=>{e.preventDefault();
+ const m={id:'m'+Date.now().toString(36),date:$('#m-date').value,src:$('#m-src').value.trim().slice(0,80),co:num('m-co'),ce:num('m-ce'),ee:num('m-ee'),eo:num('m-eo')};
+ if(!m.date||[m.co,m.ce,m.ee,m.eo].every(x=>x==null))return;saveItem('mocks',m);e.target.reset();$('#m-date').value=today});
+$('#studyform').addEventListener('submit',e=>{e.preventDefault();const d=$('#s-date').value;if(!d)return;
+ const it={id:d,date:d,co:num('s-co'),ce:num('s-ce'),ee:num('s-ee'),eo:num('s-eo'),gr:num('s-gr'),vo:num('s-vo'),w:num('s-w')};
+ if(!mins(it)&&!it.w)return;saveItem('study',it);e.target.reset();$('#s-date').value=today});
+$('#s-date').addEventListener('change',()=>{const e=S.study.find(x=>x.date===$('#s-date').value);for(const k of ['co','ce','ee','eo','gr','vo','w'])$('#s-'+k).value=e&&e[k]!=null?e[k]:''});
+$('#errform').addEventListener('submit',e=>{e.preventDefault();const w=$('#e-wrong').value.trim();if(!w)return;
+ saveItem('errors',{id:'e'+Date.now().toString(36),wrong:w.slice(0,160),right:$('#e-right').value.trim().slice(0,160),topic:$('#e-topic').value,n:1,last:today});$('#e-wrong').value='';$('#e-right').value=''});
+$('#m-date').value=today;$('#s-date').value=today;
+const ro=new ResizeObserver(()=>draw());ro.observe($('#chart'));
+
+function renderAllLight(){renderHead();renderHome();renderPlan();renderList();renderMocks();renderLogs();if(TC[curT]&&!document.activeElement?.closest?.('#tdet'))renderTopic()}
+renderHead();renderHome();renderPlan();renderGrammar();renderWriting();renderSpeaking();renderMocks();renderLogs();route();
+}
+</script>
+</body>
+</html>
